@@ -733,32 +733,35 @@ async function showHostQR(k){
     g.fillStyle="#fff"; g.font='900 46px "Noto Sans JP",sans-serif'; g.textAlign="center"; g.fillText(label,x+260,y+480); g.textAlign="left";
   });
   const f=document.createElement("figure"), b2=btn("画像で保存","blue",()=>c.toBlob(bl=>saveBlob(bl,"host_key.png")));
-  const b3=btn("開催者用の印刷用の紙（A4横PDF・開始と終了）","ghost",()=>savePdf(hostA4(k),"host_print_A4.pdf"));
+  const b3=btn("開催者用の印刷用の紙（A4横PDF・A5に開始と終了）","ghost",()=>savePdf(hostA4(k),"host_print_A4.pdf"));
   c.style.width="600px"; c.style.maxWidth="100%"; f.append(c,b2,b3); box.append(f); box.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 // 開催キーの印刷用：A4横（300dpi）に、A5縦の枠に入る大きさのカードを2枚（開始・終了）。参加者用より小さめ。真ん中で切る
 function hostA4(k){
+  // 開催者用：A4横（300dpi）。左右それぞれのA5縦に、開始QRと終了QRを上下に2つ収める（右は予備）。真ん中で切る
   const MM=2480/210, W=Math.round(297*MM), H=2480, c=document.createElement("canvas"); c.width=W; c.height=H;
   const g=c.getContext("2d"), F=(w,s)=>`${w} ${s*MM}px "Noto Sans JP",sans-serif`;
   g.fillStyle="#fff"; g.fillRect(0,0,W,H);
   g.strokeStyle="#aaa"; g.lineWidth=2; g.setLineDash([24,18]); g.beginPath(); g.moveTo(W/2,0); g.lineTo(W/2,H); g.stroke(); g.setLineDash([]);
-  [["開始QR","start","#e82c34","開催を始める時に読む"],["終了QR","end","#1c48c4","開催を終わる時に読む"]].forEach(([label,a,col,how],i)=>{
-    const cw=112, ch=160, x0=(i*148.5+(148.5-cw)/2)*MM, y0=((210-ch)/2)*MM, cx=x0+cw*MM/2;   // カード（mm）
-    g.fillStyle="#faf8f4"; g.fillRect(x0,y0,cw*MM,ch*MM);
-    g.fillStyle=col; g.fillRect(x0,y0,cw*MM,40*MM);
-    g.textAlign="center"; g.textBaseline="middle";
-    g.fillStyle="#fff"; g.font=F(700,3.6); g.fillText("立命館OIC 鬼ごっこサークル　開催キー",cx,y0+9*MM);
-    g.font=F(900,17); g.fillText(label,cx,y0+25*MM);
-    g.fillStyle="#19161e"; g.font=F(900,6.5); g.fillText("開催者用",cx,y0+50*MM);   // 名前は印刷しない
-    const q=qrcode(0,"M"); q.addData(BASE+"host.html?h="+k.token+"&a="+a); q.make();
-    const n=q.getModuleCount(), cell=Math.floor(72*MM/(n+4)), qs=cell*(n+4), qx=Math.round(cx-qs/2), qy=Math.round(y0+57*MM);
-    g.fillStyle="#fff"; g.fillRect(qx,qy,qs,qs); g.fillStyle="#19161e";
-    for(let yy=0;yy<n;yy++) for(let xx=0;xx<n;xx++) if(q.isDark(yy,xx)) g.fillRect(qx+(xx+2)*cell,qy+(yy+2)*cell,cell,cell);
-    g.fillStyle=col; g.font=F(900,6); g.fillText(how,cx,qy+qs+9*MM);
-    g.fillStyle="#6d6878"; g.font=F(700,3.4); g.fillText("人に見せたり、公園に貼ったりしないでください",cx,y0+ch*MM-8*MM);
-    g.strokeStyle=col; g.lineWidth=0.8*MM; g.strokeRect(x0,y0,cw*MM,ch*MM);
-  });
+  const qrs={}; for(const a of ["start","end"]){ const q=qrcode(0,"M"); q.addData(BASE+"host.html?h="+k.token+"&a="+a); q.make(); qrs[a]=q; }
+  for(const half of [0,1]){
+    const cw=118, ch=92, x0=(half*148.5+(148.5-cw)/2)*MM, cx=x0+cw*MM/2;
+    [["開始QR","start","#e82c34","開催を始める時に読む"],["終了QR","end","#1c48c4","開催を終わる時に読む"]].forEach(([label,a,col,how],i)=>{
+      const y0=(7+i*(ch+5))*MM;
+      g.fillStyle="#faf8f4"; g.fillRect(x0,y0,cw*MM,ch*MM);
+      g.fillStyle=col; g.fillRect(x0,y0,cw*MM,17*MM);
+      g.textAlign="center"; g.textBaseline="middle";
+      g.fillStyle="#fff"; g.font=F(700,3); g.fillText("立命館OIC 鬼ごっこサークル　開催者用",cx,y0+4.5*MM);
+      g.font=F(900,9.5); g.fillText(label,cx,y0+11.5*MM);
+      const q=qrs[a], n=q.getModuleCount(), cell=Math.floor(58*MM/(n+4)), qs=cell*(n+4), qx=Math.round(cx-qs/2), qy=Math.round(y0+19.5*MM);
+      g.fillStyle="#fff"; g.fillRect(qx,qy,qs,qs); g.fillStyle="#19161e";
+      for(let yy=0;yy<n;yy++) for(let xx=0;xx<n;xx++) if(q.isDark(yy,xx)) g.fillRect(qx+(xx+2)*cell,qy+(yy+2)*cell,cell,cell);
+      g.fillStyle=col; g.font=F(900,4.8); g.fillText(how,cx,y0+(ch-7)*MM);
+      g.strokeStyle=col; g.lineWidth=0.7*MM; g.strokeRect(x0,y0,cw*MM,ch*MM);
+    });
+    g.fillStyle="#6d6878"; g.font=F(700,3); g.textAlign="center"; g.fillText("人に見せたり、公園に貼ったりしないでください",cx,(7+2*ch+5+5)*MM);
+  }
   g.textAlign="left"; g.textBaseline="alphabetic";
   return c;
 }
