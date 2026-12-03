@@ -139,6 +139,11 @@ function goQ(next) {
     const inp = QS[qi].querySelector("input:not([type=hidden]),textarea:not([hidden])"); if (inp && inp.offsetParent) setTimeout(() => inp.focus(), Q_FADE);
   }, Q_FADE);
 }
+// 立命館大学以外（ほかの大学・社会人・その他）を選んだ人は、所属を書いてもらう
+const OUTSIDE = ["ほかの大学", "社会人・その他"];
+function affilState() { const on = OUTSIDE.includes($("faculty").value); $("affilBox").hidden = !on; if (on) setTimeout(() => $("affil").focus(), 50); }
+$("faculty").addEventListener("change", affilState);
+$("affil").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); answered(); } });
 const lastProfileQ = () => { const p = QS.filter((q) => q.dataset.part === "profile"); return p[p.length - 1]; };
 // 今の質問に答えたら次へ。プロフィールの最後なら保存してから
 async function answered() {
@@ -146,8 +151,8 @@ async function answered() {
   if (q.dataset.req) {
     const v = key === "nickname" ? $("nickname").value.trim() : $(key).value;
     if (!v) { toast(key === "faculty" ? "学部を選んでね" : "ニックネームを入れてね"); return; }
+    if (key === "faculty" && OUTSIDE.includes(v) && !$("affil").value.trim()) { toast("大学名や所属を書いてね"); $("affil").focus(); return; }
   }
-  if (key === "feeling" && $("feeling").value) visitMe(+$("feeling").value).catch((e) => console.warn("feeling", e));
   if (q === lastProfileQ() && !(await submitProfile())) return;
   if (qi < QS.length - 1) goQ(qi + 1); else showNext();
 }
@@ -174,7 +179,7 @@ async function submitProfile() {
   if (!nick) { toast("ニックネームを入れてね"); goQ(QS.indexOf(QS_ALL[1])); return false; }
   qBusy = true;
   try {
-    const r = await window.Visit.saveProfile({ faculty: $("faculty").value, grade: $("grade").value, nickname: nick.slice(0, 20), heard: $("heard").value, gender: $("gender").value });
+    const r = await window.Visit.saveProfile({ faculty: $("faculty").value, grade: $("grade").value, nickname: nick.slice(0, 20), heard: $("heard").value, gender: $("gender").value, affil: OUTSIDE.includes($("faculty").value) ? $("affil").value.trim().slice(0, 30) : "" });
     if (r && r.status === "exists") {   // 同じ学部・同じニックネームの人がいる → 本人か確認
       $("sameName").textContent = tr("{name}さん（{faculty}）", { name: nick, faculty: tr($("faculty").value) });
       $("same").hidden = false; return false;

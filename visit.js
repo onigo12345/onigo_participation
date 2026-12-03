@@ -58,7 +58,7 @@
     async saveProfile(p) {
       if (sb) {
         const args = { p_device: deviceKey(), p_faculty: p.faculty, p_grade: p.grade || "", p_nickname: p.nickname, p_heard: p.heard || "" };
-        try { return await rpc("save_profile", { ...args, p_gender: p.gender || "" }); }
+        try { return await rpc("save_profile", { ...args, p_gender: p.gender || "", p_affil: p.affil || "" }); }
         catch (e) {   // データベースがまだ性別に対応していない時は、性別なしで送る
           if (/save_profile|function|schema cache/i.test(e.message || "")) return rpc("save_profile", args);
           throw e;

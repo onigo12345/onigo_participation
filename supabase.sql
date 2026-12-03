@@ -138,7 +138,10 @@ end $$;
 -- アンケート：同じ学部・同じニックネームの人がいたら、登録せずに {status:"exists"} を返す
 drop function if exists public.save_profile(text, text, text, text, text);
 drop function if exists public.save_profile(text, text, text, text, text, text);
-create or replace function public.save_profile(p_device text, p_faculty text, p_grade text, p_nickname text, p_heard text, p_gender text default '') returns json
+drop function if exists public.save_profile(text, text, text, text, text, text, text);
+-- 立命館大学以外（ほかの大学・社会人・その他）の人は、所属を書いてもらう（affiliation。30字まで）
+alter table participants add column if not exists affiliation text;
+create or replace function public.save_profile(p_device text, p_faculty text, p_grade text, p_nickname text, p_heard text, p_gender text default '', p_affil text default '') returns json
   language plpgsql security definer set search_path = public as $$
 declare me bigint := public._me(p_device); other bigint; tries smallint;
 begin
@@ -154,6 +157,7 @@ begin
   update participants set faculty = p_faculty, grade = nullif(left(p_grade, 10), ''), nickname = trim(p_nickname),
          heard_from = nullif(left(p_heard, 20), ''),
          gender = case when p_gender in ('男性', '女性', 'その他') then p_gender end,
+         affiliation = case when p_faculty in ('ほかの大学', '社会人・その他') then nullif(left(trim(coalesce(p_affil, '')), 30), '') end,
          profile_at = now()
    where id = me;
   return json_build_object('status', 'ok', 'no', me);
@@ -301,7 +305,7 @@ end $$;
 
 revoke all on function public._me(text), public._hash(text), public._norm(text) from public, anon, authenticated;
 grant execute on function public.join_visit(text, text)                     to anon, authenticated;
-grant execute on function public.save_profile(text, text, text, text, text, text) to anon, authenticated;
+grant execute on function public.save_profile(text, text, text, text, text, text, text) to anon, authenticated;
 grant execute on function public.relink(text, text, text)                   to anon, authenticated;
 grant execute on function public.mark_visit(text, text)                     to anon, authenticated;
 grant execute on function public.add_submission(text, text, text, text)     to anon, authenticated;
@@ -312,7 +316,7 @@ grant execute on function public.forget_me(text)                            to a
 grant usage on schema public to anon, authenticated;
 revoke all on participants, visits, spots, submissions, admins, deletion_requests from anon, authenticated;
 -- 管理者も、端末の目印（device_key）や確認の回数は見られない
-grant select (id, source, faculty, grade, nickname, heard_from, gender, profile_at, created_at, adult_at) on participants to authenticated;
+grant select (id, source, faculty, grade, nickname, heard_from, gender, affiliation, profile_at, created_at, adult_at) on participants to authenticated;
 grant select                 on visits            to authenticated;
 grant select, insert, update on spots             to authenticated;
 grant select, delete         on submissions       to authenticated;

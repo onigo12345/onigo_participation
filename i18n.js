@@ -115,6 +115,9 @@
     "ほかの大学": "Another university",
     "社会人・その他": "Working / other",
     "ニックネームは？": "Your nickname?",
+    "例：京都大学／会社員／〇〇専門学校": "e.g. Kyoto University / office worker / XX vocational school",
+    "立命館大学以外の人は、大学名や所属を書いてね": "If you're not from Ritsumeikan, please write your university or affiliation",
+    "大学名や所属を書いてね": "Please write your university or affiliation",
     "例：たっくん（本名はNG）": "e.g. Takkun (no real names)",
     "本名は入れないでね。次に来た時も同じ名前で": "Please don't use your real name. Use the same one next time",
     "何回生？": "What year are you in?",
@@ -219,7 +222,7 @@
     <h2>What we collect</h2>
     <table>
       <tr><th>Joining</th><td>The time you tap "Join (18 or older, agree to the notes)" on the arrival QR page (or, if we can't find your record, the time you tap "I'm 18+ and agree - photograph my hand" on the photo page). Just opening the page records nothing. People under 18 can join without the QR code, and nothing is recorded</td></tr>
-      <tr><th>Survey (optional)</th><td>Answered on the page after joining: faculty, nickname (please don't use your real name), year (optional), gender (optional: male, female, other), how you heard about us (optional)</td></tr>
+      <tr><th>Survey (optional)</th><td>Answered on the page after joining: faculty (or your university or affiliation if you're not from Ritsumeikan), nickname (please don't use your real name), year (optional), gender (optional: male, female, other), how you heard about us (optional)</td></tr>
       <tr><th>Visits</th><td>Date, arrival time, leaving time (no longer recorded, since the leaving QR code was retired), which QR code you came from, whether you made or shared an image, how much fun you had (optional), what you played today (optional; "Other" is free text)</td></tr>
       <tr><th>Images</th><td>A cut-out of only the area around "the hand you tagged with today", taken on the page after joining, and the Story image you received. If you chose "Soft" or "Strong blur", we save it that way</td></tr>
       <tr><th>Phone marker</th><td>To recognize the same person, a random string is created inside your phone's browser. The circle only receives it in a form that can't be reversed (SHA-256), so even the administrator can't see what it is</td></tr>

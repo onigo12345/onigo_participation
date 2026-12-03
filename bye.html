@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf8f4">
 <title>またね！｜立命館OIC 鬼ごっこサークル</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=15">
+<link rel="stylesheet" href="fonts/fonts.css?v=16">
 <style>
 :root{--red:#e82c34;--blue:#1c48c4;--purple:#9a26d9;--paper:#faf8f4;--ink:#19161e;--muted:#6d6878;
   --font:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
@@ -313,6 +313,10 @@ input[role="switch"]:focus-visible{outline:3px solid var(--blue);outline-offset:
           <option>大学院</option><option>ほかの大学</option><option>社会人・その他</option>
         </optgroup>
       </select>
+      <div id="affilBox" hidden style="display:grid;gap:6px">
+        <input id="affil" maxlength="30" autocomplete="off" placeholder="例：京都大学／会社員／〇〇専門学校">
+        <small>立命館大学以外の人は、大学名や所属を書いてね</small>
+      </div>
       <button class="btn" type="button" data-next>つぎへ</button>
     </div>
     <div class="q" data-part="profile" data-key="nickname" data-req="1" hidden>
@@ -337,12 +341,6 @@ input[role="switch"]:focus-visible{outline:3px solid var(--blue);outline-offset:
       <h2>なんで参加した？</h2>
       <input type="hidden" id="heard">
       <div class="choices one" data-for="heard"><button type="button">Instagram</button><button type="button">友達のストーリー</button><button type="button">友達に誘われた</button><button type="button">公園で見かけた</button><button type="button">以前も参加したことがあるから</button><button type="button">サークル運営者</button><button type="button">その他</button></div>
-      <button class="btn ghost" type="button" data-skip>答えない</button>
-    </div>
-    <div class="q" data-part="today" data-key="feeling" hidden>
-      <h2>今日はどうだった？</h2>
-      <input type="hidden" id="feeling">
-      <div class="choices" data-for="feeling" style="grid-template-columns:repeat(3,1fr)"><button type="button" data-v="1"><span>🙂</span>まあまあ</button><button type="button" data-v="2"><span>😆</span>たのしい</button><button type="button" data-v="3"><span>🔥</span>最高！</button></div>
       <button class="btn ghost" type="button" data-skip>答えない</button>
     </div>
   </form>
@@ -382,10 +380,10 @@ input[role="switch"]:focus-visible{outline:3px solid var(--blue);outline-offset:
 </div>
 <div class="toast" id="toast" hidden></div>
 
-<script src="i18n.js?v=20261203a"></script>
+<script src="i18n.js?v=20261203b"></script>
 <script src="vendor/supabase.js"></script>
 <script src="config.js?v=20261107c"></script>
-<script src="visit.js?v=20261203a"></script>
-<script type="module" src="bye.js?v=20261203b"></script>
+<script src="visit.js?v=20261203b"></script>
+<script type="module" src="bye.js?v=20261203c"></script>
 </body>
 </html>
