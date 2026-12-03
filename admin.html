@@ -658,7 +658,7 @@ function qrPoster(q, arrive, F, C) {
   g.fillStyle = C.paper; g.textAlign = "center";
   const line = (t, wt, size, y) => { g.font = F(wt, size); const w = g.measureText(t).width; if (w > 900) g.font = F(wt, size * 900 / w); g.fillText(t, 500, y); };
   line(arrive ? "18歳以上の人は、参加する時に読み込んでね！" : "帰る前に読むと、今日タッチした手の画像がもらえる！", 900, 44, bandTop + 28);
-  line(arrive ? "手の撮影とアンケートもここから。帰る時は何もしなくてOK" : "QRなしでも「入れて」で参加OK！ また遊ぼうね", 700, 32, bandTop + 94);
+  line(arrive ? "帰る時は何もしなくてOK！ 途中参加も歓迎" : "QRなしでも「入れて」で参加OK！ また遊ぼうね", 700, 32, bandTop + 94);
   line("@onigo12345　立命館OIC 岩倉公園", 700, 26, bandTop + 150);
   g.globalAlpha = .85; line("大学非公認の学生有志サークル", 500, 20, bandTop + 198); g.globalAlpha = 1;
   // QRは画素ぴったりに描く（にじまないように）
