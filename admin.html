@@ -155,7 +155,7 @@ td.n,th.n{text-align:right}
       <div class="igbox">
         <h2 style="margin:0">開催キー（人ごと）</h2>
         <p class="hint">キーを渡す人ごとに作ります。「開始QR」「終了QR」の2枚を、その人だけに渡してください（公園には貼らない）。止めたキーは、すぐ使えなくなります。</p>
-        <div class="tools"><input id="hostName" maxlength="20" placeholder="名前（例：かずあき）" style="font:inherit;padding:8px;border:1px solid var(--line)"><button class="btn blue" id="hostAdd" type="button">キーを作る</button><span class="hint" id="hostState"></span></div>
+        <div class="tools"><input id="hostName" maxlength="20" placeholder="名前（例：たっくん）" style="font:inherit;padding:8px;border:1px solid var(--line)"><button class="btn blue" id="hostAdd" type="button">キーを作る</button><span class="hint" id="hostState"></span></div>
         <div class="tablewrap"><table id="hostList"></table></div>
         <div id="hostQR" class="qrshow" hidden></div>
       </div>
@@ -723,7 +723,7 @@ async function showHostQR(k){
   const box=$("hostQR"); box.hidden=false; box.innerHTML="";
   const W=1200,H=760,c=document.createElement("canvas"); c.width=W; c.height=H; const g=c.getContext("2d");
   g.fillStyle="#faf8f4"; g.fillRect(0,0,W,H); g.fillStyle="#19161e"; g.textBaseline="top";
-  g.font='900 44px "Noto Sans JP",sans-serif'; g.fillText(`${k.name}さんの開催キー`,50,40);
+  g.font='900 44px "Noto Sans JP",sans-serif'; g.fillText("鬼ごっこサークル 開催キー",50,40);   // 名前は印刷しない
   g.font='700 22px "Noto Sans JP",sans-serif'; g.fillStyle="#6d6878"; g.fillText("鬼ごっこサークル（立命館OIC 岩倉公園）　人に見せたり、公園に貼ったりしないでください",50,100);
   [["開始QR","start","#e82c34",50],["終了QR","end","#1c48c4",630]].forEach(([label,a,col,x])=>{
     const q=qrcode(0,"M"); q.addData(BASE+"host.html?h="+k.token+"&a="+a); q.make();
@@ -732,8 +732,8 @@ async function showHostQR(k){
     for(let yy=0;yy<n;yy++) for(let xx=0;xx<n;xx++) if(q.isDark(yy,xx)) g.fillRect(x+40+(xx+2)*cell,y+20+(yy+2)*cell,cell,cell);
     g.fillStyle="#fff"; g.font='900 46px "Noto Sans JP",sans-serif'; g.textAlign="center"; g.fillText(label,x+260,y+480); g.textAlign="left";
   });
-  const f=document.createElement("figure"), b2=btn("画像で保存","blue",()=>c.toBlob(bl=>saveBlob(bl,`host_${k.name}.png`)));
-  const b3=btn("開催者用の印刷用の紙（A4横PDF・開始と終了）","ghost",()=>savePdf(hostA4(k),`host_print_A4_${k.name}.pdf`));
+  const f=document.createElement("figure"), b2=btn("画像で保存","blue",()=>c.toBlob(bl=>saveBlob(bl,"host_key.png")));
+  const b3=btn("開催者用の印刷用の紙（A4横PDF・開始と終了）","ghost",()=>savePdf(hostA4(k),"host_print_A4.pdf"));
   c.style.width="600px"; c.style.maxWidth="100%"; f.append(c,b2,b3); box.append(f); box.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
@@ -750,7 +750,7 @@ function hostA4(k){
     g.textAlign="center"; g.textBaseline="middle";
     g.fillStyle="#fff"; g.font=F(700,3.6); g.fillText("立命館OIC 鬼ごっこサークル　開催キー",cx,y0+9*MM);
     g.font=F(900,17); g.fillText(label,cx,y0+25*MM);
-    g.fillStyle="#19161e"; g.font=F(900,6.5); g.fillText(`${k.name}さん`,cx,y0+50*MM);
+    g.fillStyle="#19161e"; g.font=F(900,6.5); g.fillText("開催者用",cx,y0+50*MM);   // 名前は印刷しない
     const q=qrcode(0,"M"); q.addData(BASE+"host.html?h="+k.token+"&a="+a); q.make();
     const n=q.getModuleCount(), cell=Math.floor(72*MM/(n+4)), qs=cell*(n+4), qx=Math.round(cx-qs/2), qy=Math.round(y0+57*MM);
     g.fillStyle="#fff"; g.fillRect(qx,qy,qs,qs); g.fillStyle="#19161e";
