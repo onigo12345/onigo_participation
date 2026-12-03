@@ -147,7 +147,6 @@ async function answered() {
     const v = key === "nickname" ? $("nickname").value.trim() : $(key).value;
     if (!v) { toast(key === "faculty" ? "学部を選んでね" : "ニックネームを入れてね"); return; }
   }
-  if (key === "play") { const kinds = picked(); if (kinds.length) window.Visit.play(kinds, kinds.includes("その他") ? $("playNote").value.trim() : "").catch((e) => console.warn("play", e)); }
   if (key === "feeling" && $("feeling").value) visitMe(+$("feeling").value).catch((e) => console.warn("feeling", e));
   if (q === lastProfileQ() && !(await submitProfile())) return;
   if (qi < QS.length - 1) goQ(qi + 1); else showNext();
@@ -156,9 +155,9 @@ $("survey").addEventListener("click", (e) => {
   const b = e.target.closest("button"); if (!b || qBusy) return;
   if (b.hasAttribute("data-next")) return answered();
   if (b.hasAttribute("data-skip")) { const k = QS[qi].dataset.key; if ($(k)) $(k).value = "";
-    QS[qi].querySelectorAll(".choices button").forEach((x) => { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); }); playState(); return answered(); }
+    QS[qi].querySelectorAll(".choices button").forEach((x) => { x.classList.remove("on"); x.setAttribute("aria-pressed", "false"); }); return answered(); }
   const box = b.closest(".choices");
-  if (box && box.dataset.multi) { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); b.classList.toggle("on", b.getAttribute("aria-pressed") === "true"); playState(); return; }
+  if (box && box.dataset.multi) { b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") !== "true"); b.classList.toggle("on", b.getAttribute("aria-pressed") === "true"); return; }
   if (box) {   // 選んだら、少し見せてから次の質問へ
     box.querySelectorAll("button").forEach((x) => x.classList.toggle("on", x === b));
     $(box.dataset.for).value = b.dataset.v || b.textContent.trim();
@@ -169,10 +168,6 @@ $("survey").addEventListener("submit", (e) => { e.preventDefault(); answered(); 
 $("nickname").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); answered(); } });
 $("surveyBack").addEventListener("click", () => goQ(qi - 1));
 $("surveySkip").addEventListener("click", () => showNext());
-// 今日なにをして遊んだか（いくつでも選べる。「その他」は自由に書ける）
-const kindBtns = [...document.querySelectorAll("[data-for=play] button")];
-const picked = () => kindBtns.filter((x) => x.getAttribute("aria-pressed") === "true").map((x) => x.dataset.v || x.textContent.trim());   // 記録は日本語のまま
-function playState() { $("playOther").hidden = !picked().includes("その他"); }
 async function submitProfile() {
   const nick = $("nickname").value.trim();
   if (!$("faculty").value) { toast("学部を選んでね"); goQ(QS.indexOf(QS_ALL[0])); return false; }

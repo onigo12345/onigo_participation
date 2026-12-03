@@ -339,16 +339,6 @@ input[role="switch"]:focus-visible{outline:3px solid var(--blue);outline-offset:
       <div class="choices one" data-for="heard"><button type="button">Instagram</button><button type="button">友達のストーリー</button><button type="button">友達に誘われた</button><button type="button">公園で見かけた</button><button type="button">以前も参加したことがあるから</button><button type="button">サークル運営者</button><button type="button">その他</button></div>
       <button class="btn ghost" type="button" data-skip>答えない</button>
     </div>
-    <div class="q" data-part="today" data-key="play" hidden>
-      <h2>今日はなにして遊んだ？</h2>
-      <small>いくつでも選べます</small>
-      <div class="choices" data-for="play" data-multi="1" style="grid-template-columns:repeat(3,1fr)"><button type="button" aria-pressed="false">鬼ごっこ</button><button type="button" aria-pressed="false">ケイドロ</button><button type="button" aria-pressed="false">その他</button></div>
-      <div id="playOther" hidden style="display:grid;gap:6px">
-        <textarea id="playNote" maxlength="200" placeholder="こんなルールで遊んだよ／鬼ごっこじゃないけど、こんなことして遊んだよ"></textarea>
-        <small>人の名前や連絡先は書かないでね。サークルの記録として、運営者だけが見ます。</small>
-      </div>
-      <button class="btn" type="button" data-next>つぎへ</button>
-    </div>
     <div class="q" data-part="today" data-key="feeling" hidden>
       <h2>今日はどうだった？</h2>
       <input type="hidden" id="feeling">
@@ -396,6 +386,6 @@ input[role="switch"]:focus-visible{outline:3px solid var(--blue);outline-offset:
 <script src="vendor/supabase.js"></script>
 <script src="config.js?v=20261107c"></script>
 <script src="visit.js?v=20261203a"></script>
-<script type="module" src="bye.js?v=20261203a"></script>
+<script type="module" src="bye.js?v=20261203b"></script>
 </body>
 </html>
