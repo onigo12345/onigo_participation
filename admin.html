@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <title>管理ページ｜つかまえた。</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=14">
+<link rel="stylesheet" href="fonts/fonts.css?v=15">
 <style>
 :root{--red:#e82c34;--blue:#1c48c4;--orange:#f5821f;--paper:#faf8f4;--ink:#19161e;--muted:#6d6878;--line:#dedbe4;--panel:#fff;
   --font:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
@@ -183,8 +183,8 @@ td.n,th.n{text-align:right}
     <!-- QRをつくる -->
     <div id="tab-qr" hidden style="display:grid;gap:22px">
       <form class="qrform" id="qrForm">
-        <h2>新しいQRの組をつくる</h2>
-        <p class="hint">QRを設置する人（常連メンバーなど）ごとに、「来た時」と「帰る時」の2枚1組のQRを作ります。QRの中身は短い合言葉だけで、設置者の名前はURLに出ません。来場データの「設置者」欄に、ここで付けた名前が表示されます。</p>
+        <h2>新しいQRをつくる</h2>
+        <p class="hint">QRを設置する人（常連メンバーなど）ごとに、参加用のQRを1枚作ります（帰る時のQRはありません）。QRの中身は短い合言葉だけで、設置者の名前はURLに出ません。来場データの「設置者」欄に、ここで付けた名前が表示されます。</p>
         <label>設置する人の呼び名 <input id="placer" maxlength="20" required placeholder="例：たっくん"></label>
         <label>メモ（任意） <input id="placerNote" maxlength="40" placeholder="例：火曜担当"></label>
         <button class="btn blue" type="submit">QRをつくる</button>
@@ -560,7 +560,7 @@ function renderData(){
     [visitors.length?Math.round(repeaters.length/visitors.length*100)+"%":"–","リピート率（2回以上来た人）"],
     [fmtMin(avg(stays)),"平均の滞在時間"],
     [people.length?Math.round(answered/people.length*100)+"%":"–","アンケート回答率"],
-    [visits.length?Math.round(visits.filter(v=>v.left_at).length/visits.length*100)+"%":"–","帰る時のQRを読んだ割合"],
+    [visits.length?Math.round(visits.filter(v=>v.left_at).length/visits.length*100)+"%":"–","帰る時のQRを読んだ割合（旧）"],
   ].map(([b,s])=>`<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
 
   // 開催ごと（同じ日 × 同じQR）
@@ -658,7 +658,7 @@ function qrPoster(q, arrive, F, C) {
   g.fillStyle = C.paper; g.textAlign = "center";
   const line = (t, wt, size, y) => { g.font = F(wt, size); const w = g.measureText(t).width; if (w > 900) g.font = F(wt, size * 900 / w); g.fillText(t, 500, y); };
   line(arrive ? "18歳以上の人は、参加する時に読み込んでね！" : "帰る前に読むと、今日タッチした手の画像がもらえる！", 900, 44, bandTop + 28);
-  line(arrive ? "QRなしでも「入れて」で参加OK！ 途中参加も歓迎" : "QRなしでも「入れて」で参加OK！ また遊ぼうね", 700, 32, bandTop + 94);
+  line(arrive ? "手の撮影とアンケートもここから。帰る時は何もしなくてOK" : "QRなしでも「入れて」で参加OK！ また遊ぼうね", 700, 32, bandTop + 94);
   line("@onigo12345　立命館OIC 岩倉公園", 700, 26, bandTop + 150);
   g.globalAlpha = .85; line("大学非公認の学生有志サークル", 500, 20, bandTop + 198); g.globalAlpha = 1;
   // QRは画素ぴったりに描く（にじまないように）
@@ -769,7 +769,7 @@ function qrCard(url,kind){
 async function showQR(token,name){
   try{ await Promise.all([500,700,900].map(w=>document.fonts.load(`${w} 40px "Noto Sans JP"`,"おにごっこサークル来帰大学いーれて！またね！立命館OIC鬼"))); }catch{}
   const box=$("qrShow"); box.hidden=false; box.innerHTML="";
-  for(const [kind,label,url] of [["arrive","来た時のQR",BASE+"?k="+token],["leave","帰る時のQR",BASE+"bye.html?k="+token]]){
+  for(const [kind,label,url] of [["arrive","参加のQR",BASE+"?k="+token]]){   // QRは来た時の1枚だけ（帰る時は読まなくてよい）
     const c=qrCard(url,kind), f=document.createElement("figure");
     const cap=document.createElement("figcaption"); cap.innerHTML=`<b>${esc(name)}</b>さんの${label}<br><small>${url}</small>`;
     const b=document.createElement("button"); b.className="btn blue"; b.type="button"; b.textContent="画像で保存";

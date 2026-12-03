@@ -225,6 +225,25 @@ begin
     'minutes', case when v.arrived_at is null then null else round(extract(epoch from (v.left_at - v.arrived_at)) / 60) end);
 end $$;
 
+-- QRは1つ（来た時だけ）：参加後のページから、帰る時刻を記録せずに今日の情報を返す（手の撮影・アンケート用）
+-- p_feeling を渡した時は、今日の「楽しさ」だけを記録する
+create or replace function public.me_visit(p_device text, p_feeling smallint default null) returns json
+  language plpgsql security definer set search_path = public as $$
+declare pid bigint := public._me(p_device); today date := public._today(); v visits; n int; nick text; prof boolean; adult boolean;
+begin
+  if pid is null then return json_build_object('known', false); end if;
+  if p_feeling is not null then
+    update visits set feeling = p_feeling where participant_no = pid and visit_date = today;
+  end if;
+  select * into v from visits where participant_no = pid and visit_date = today;
+  select count(*) into n from visits where participant_no = pid;
+  select nickname, nickname is not null, adult_at is not null into nick, prof, adult from participants where id = pid;
+  return json_build_object('known', true, 'no', pid, 'visits', n, 'nickname', nick, 'has_profile', prof, 'adult', adult,
+    'today', v.id is not null, 'minutes', null);
+end $$;
+revoke all on function public.me_visit(text, smallint) from public;
+grant execute on function public.me_visit(text, smallint) to anon, authenticated;
+
 -- 帰る時のQRで、来た時の記録が見つからない人（赤いQRを別のブラウザやアプリで開いた人など）：
 -- 「18歳以上・同意して手を撮る」を押した時だけ呼ぶ。参加者を登録（初回のみ）し、今日の来場を「来た時刻なし・帰った時刻あり」で記録する
 -- （来た時刻がないので、遊んだ時間・今の人数には数えない）

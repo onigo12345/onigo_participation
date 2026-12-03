@@ -58,6 +58,10 @@
     "今日は来た時のQRを読んでいなかったので、遊んだ時間は記録していません。": "You didn't scan the QR code when you arrived today, so your play time wasn't recorded.",
     "今日タッチした手を撮ると、あなただけのストーリー画像がもらえるよ": "Take a photo of the hand you tagged with today and get your own Story image",
     "今日タッチした手を撮る": "Photograph my tagging hand",
+    "手を撮る・アンケートに答える": "Photograph my hand / answer the survey",
+    "今日の手を撮ろう！": "Let's photograph today's hand!",
+    "撮影もアンケートも、いつでもOK。": "Photo and survey: anytime you like.",
+    "今日の手を撮ろう｜立命館OIC 鬼ごっこサークル": "Today's hand | Ritsumeikan OIC Tag Circle",
     "18歳以上・同意して手を撮る": "I'm 18+ and agree - photograph my hand",
     "記録できませんでした。電波の良い場所で、もう一度押してね。": "Couldn't save your record. Move somewhere with better signal and tap again.",
     "撮らずにすすむ": "Skip the photo",
@@ -193,19 +197,19 @@
         <li>Don't get in the way of the Molkky circle</li>
         <li>Don't play near playground equipment, walkways, or anywhere you'd get in other people's way</li>
       </ul>
-      When you tap the button, we record your arrival time and a participant number (no name or contact details). Scan the blue QR code when you leave to see how long you played and get a hand image. You can delete your records anytime (<a href="privacy.html">Data we collect</a>). This is an unofficial, student-run circle, not recognized by the university.`,
+      When you tap the button, we record your arrival time and a participant number (no name or contact details). Nothing to do when you leave; you can get a hand image from the page after joining. You can delete your records anytime (<a href="privacy.html">Data we collect</a>). This is an unofficial, student-run circle, not recognized by the university.`,
     closed: `We're not playing right now. Scan again while a game is on.<br>We announce each game on ${IG}'s Instagram Story.`,
     minor: `Under 18? No need for the QR code, just ask <b>"Can I play?"</b> Nothing is recorded.`,
     doneA: "Go have<br>fun!",
     doneB: "Decide who's<br>\"it\" and the<br>rules with<br>people nearby!",
-    doneFoot: "When you leave, scan the <b>blue QR code</b> to see how long you played and get an image of the hand you tagged with today",
+    doneFoot: "You only scan the QR code once, when you arrive. Nothing to do when you leave!<br>Photograph the hand you tagged with today and answer the survey anytime from the button below",
     camTop: "Hold out the hand you tagged with today, matching the outline<small>Spread your fingers a little for a clean cut-out / If the camera won't start, open this page in Safari or Chrome</small>",
     flip: "Switch<br>camera",
     surveyPrivacy: 'We only use your answers to help run the circle, and never publish them. <a href="privacy.html">Details</a>',
     nextH: "Thank you!<br>Let's play again",
     nextWhere: `There's no fixed date. We announce each game on ${IG}'s Instagram Story.`,
-    lateJoin: `We couldn't find your arrival record in this phone's browser (for example, if you opened the red QR code in another app). <b>If you're 18 or older, you can photograph your hand here.</b><small>Tapping the button below records a participant number and the time you left (no name or contact details). If you're under 18, tap "Skip the photo". <a href="privacy.html">Data we collect</a></small>`,
-    nowFree: `No QR code needed, just ask <b>"Can I play?"</b><small>If you're 18 or older, scan the QR code to get a hand image when you leave</small>`,
+    lateJoin: `We couldn't find your participation record in this phone's browser (for example, if you opened the QR code in another app). <b>If you're 18 or older, you can photograph your hand here.</b><small>Tapping the button below records a participant number and today's visit (no name or contact details). If you're under 18, tap "Skip the photo". <a href="privacy.html">Data we collect</a></small>`,
+    nowFree: `No QR code needed, just ask <b>"Can I play?"</b><small>If you're 18 or older, scan the QR code to get a hand image (nothing to do when you leave)</small>`,
     privacy: `
   <div>
     <div class="eyebrow">RITSUMEIKAN OIC&nbsp; ONIGOKKO CIRCLE</div>
@@ -214,10 +218,10 @@
   <section>
     <h2>What we collect</h2>
     <table>
-      <tr><th>Joining</th><td>The time you tap "Join (18 or older, agree to the notes)" on the arrival QR page (or, if we can't find your arrival record, the time you tap "I'm 18+ and agree - photograph my hand" on the leaving QR page). Just opening the page records nothing. People under 18 can join without the QR code, and nothing is recorded</td></tr>
-      <tr><th>Survey (optional)</th><td>Answered when you leave: faculty, nickname (please don't use your real name), year (optional), gender (optional: male, female, other), how you heard about us (optional)</td></tr>
-      <tr><th>Visits</th><td>Date, arrival time, leaving time ("not recorded" on days you didn't scan the leaving QR code), which QR code you came from, whether you made or shared an image, how much fun you had (optional), what you played today (optional; "Other" is free text)</td></tr>
-      <tr><th>Images</th><td>A cut-out of only the area around "the hand you tagged with today", taken when you leave, and the Story image you received. If you chose "Soft" or "Strong blur", we save it that way</td></tr>
+      <tr><th>Joining</th><td>The time you tap "Join (18 or older, agree to the notes)" on the arrival QR page (or, if we can't find your record, the time you tap "I'm 18+ and agree - photograph my hand" on the photo page). Just opening the page records nothing. People under 18 can join without the QR code, and nothing is recorded</td></tr>
+      <tr><th>Survey (optional)</th><td>Answered on the page after joining: faculty, nickname (please don't use your real name), year (optional), gender (optional: male, female, other), how you heard about us (optional)</td></tr>
+      <tr><th>Visits</th><td>Date, arrival time, leaving time (no longer recorded, since the leaving QR code was retired), which QR code you came from, whether you made or shared an image, how much fun you had (optional), what you played today (optional; "Other" is free text)</td></tr>
+      <tr><th>Images</th><td>A cut-out of only the area around "the hand you tagged with today", taken on the page after joining, and the Story image you received. If you chose "Soft" or "Strong blur", we save it that way</td></tr>
       <tr><th>Phone marker</th><td>To recognize the same person, a random string is created inside your phone's browser. The circle only receives it in a form that can't be reversed (SHA-256), so even the administrator can't see what it is</td></tr>
     </table>
   </section>
@@ -250,7 +254,7 @@
     <h2>How long we keep it, and how to delete it</h2>
     <ul>
       <li>Visit records are deleted automatically after 2 years</li>
-      <li>On the page opened by the leaving QR code, "<b>Delete my records</b>" deletes all your survey answers, visit records and images (images are removed the next time the administrator opens the admin page)</li>
+      <li>At the end of the photo and survey page, "<b>Delete my records</b>" deletes all your survey answers, visit records and images (images are removed the next time the administrator opens the admin page)</li>
       <li>To remove an image that has already been posted, send a DM to ${IG}</li>
     </ul>
   </section>

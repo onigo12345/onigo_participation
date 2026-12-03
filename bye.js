@@ -9,6 +9,14 @@ const W = 1080, H = 1920;   // Instagramストーリー（9:16）
 const C = { red: "#e82c34", blue: "#1c48c4", purple: "#9a26d9", paper: "#faf8f4", ink: "#19161e" };
 const $ = (id) => document.getElementById(id);
 const tr = (s, v) => (window.I18N ? window.I18N.t(s, v) : s);   // 英語表示の時だけ置き換える（i18n.js）
+// QRは1つ（来た時だけ）。参加後のページから開いた時（?m=1）は、帰る時刻を記録しない（手の撮影・アンケートだけ）
+const JOINMODE = new URLSearchParams(location.search).get("m") === "1";
+const visitMe = (f) => (JOINMODE ? window.Visit.me(f) : window.Visit.leave(f));
+if (JOINMODE) {
+  document.title = "今日の手を撮ろう｜立命館OIC 鬼ごっこサークル";
+  $("bye").textContent = "今日の手を撮ろう！"; $("bye").style.fontSize = "clamp(2.2rem, 10.5vw, 3.4rem)"; document.querySelector("#s-bye .lead").textContent = "撮影もアンケートも、いつでもOK。";
+  $("stay").closest(".stat").hidden = true;
+}
 // 古いページ（ブラウザに残ったもの）と新しいプログラムが混ざった時は、一度だけ新しく読み直す
 if (!$("byeShoot") || !$("okFeed") || !$("gender") || !$("oftenBox")) {
   let tried = false; try { tried = sessionStorage.getItem("onigokko_reload") === location.search; } catch {}
@@ -58,7 +66,8 @@ function showName(name) {   // 「〇〇、またね！」（英語は「See you
   myName = name;
   const h = $("bye"); h.textContent = "";
   const who = document.createElement("span"); who.className = "who"; who.dataset.noI18n = "";
-  if (window.I18N?.lang === "en") { who.textContent = name + "!"; h.append("See you,", who); }
+  if (JOINMODE) { who.textContent = name + tr("、"); h.append(who, "今日の手を撮ろう！"); }
+  else if (window.I18N?.lang === "en") { who.textContent = name + "!"; h.append("See you,", who); }
   else { who.textContent = name + "、"; h.append(who, "またね！"); }
   const fit = () => { who.style.fontSize = ""; let size = parseFloat(getComputedStyle(who).fontSize);
     while (who.scrollWidth > who.clientWidth && size > 14) { size *= 0.94; who.style.fontSize = size + "px"; } };
@@ -67,7 +76,7 @@ function showName(name) {   // 「〇〇、またね！」（英語は「See you
 const fmt = (m) => m == null ? tr("未記録") : m >= 60 ? tr("{h}<small>時間</small>{m}<small>分</small>", { h: Math.floor(m / 60), m: m % 60 }) : tr("{m}<small>分</small>", { m });
 const leaving = (async () => {
   let r = null;
-  for (let i = 0; i < 3 && !r; i++) { try { r = await window.Visit.leave(); } catch (e) { console.warn(e); await sleep(800 * (i + 1)); } }
+  for (let i = 0; i < 3 && !r; i++) { try { r = await visitMe(); } catch (e) { console.warn(e); await sleep(800 * (i + 1)); } }
   if (!r) { $("byeMsg").hidden = false; $("byeMsg").textContent = "記録できませんでした。電波の良い場所で、もう一度QRを読み込んでね。"; $("byeSkip").textContent = "つぎへ"; $("byeShoot").hidden = true; return; }
   me = r;
   if (!r.known) {   // 来た時の記録がこのブラウザにない（赤いQRを別のアプリで開いた人・QRを使わずに参加した人など）
@@ -77,7 +86,7 @@ const leaving = (async () => {
   }
   myNo = r.no;
   stats();
-  if (!r.today) $("stayNote").hidden = false;
+  if (!r.today && !JOINMODE) $("stayNote").hidden = false;
   if (!r.adult) $("consent").hidden = true;   // 18歳以上の確認をしていない人の画像は、Instagramには使わない
 })();
 function stats() {   // 遊んだ時間と通算の回数（言語を切り替えた時にも作り直す）
@@ -93,11 +102,11 @@ $("byeShoot").addEventListener("click", async () => {
   if (b.dataset.late) {   // 来た時の記録がない人：参加者として登録してから撮影へ
     b.disabled = true;
     try {
-      await window.Visit.joinLate();
-      const r = await window.Visit.leave();
+      await (JOINMODE ? window.Visit.join() : window.Visit.joinLate());   // 参加後のページから来た時は、ふつうの参加として記録
+      const r = await visitMe();
       if (!r?.known) throw new Error("not registered");
       me = r; myNo = r.no; delete b.dataset.late;
-      $("lateJoin").hidden = true; $("stayNote").hidden = false; shootLabel("今日タッチした手を撮る"); stats();
+      $("lateJoin").hidden = true; $("stayNote").hidden = JOINMODE; shootLabel("今日タッチした手を撮る"); stats();
     } catch (e) { console.warn(e); toast(tr("記録できませんでした。電波の良い場所で、もう一度押してね。"), 4000); return; }
     finally { b.disabled = false; }
   }
@@ -139,7 +148,7 @@ async function answered() {
     if (!v) { toast(key === "faculty" ? "学部を選んでね" : "ニックネームを入れてね"); return; }
   }
   if (key === "play") { const kinds = picked(); if (kinds.length) window.Visit.play(kinds, kinds.includes("その他") ? $("playNote").value.trim() : "").catch((e) => console.warn("play", e)); }
-  if (key === "feeling" && $("feeling").value) window.Visit.leave(+$("feeling").value).catch((e) => console.warn("feeling", e));
+  if (key === "feeling" && $("feeling").value) visitMe(+$("feeling").value).catch((e) => console.warn("feeling", e));
   if (q === lastProfileQ() && !(await submitProfile())) return;
   if (qi < QS.length - 1) goQ(qi + 1); else showNext();
 }

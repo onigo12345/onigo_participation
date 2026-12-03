@@ -103,6 +103,18 @@
       local.put(v);
       return { no: v.no };
     },
+    // 参加後のページ（手の撮影・アンケート）：帰る時刻を記録せずに、今日の情報と通算の回数を返す。feeling を渡すと楽しさだけ記録
+    async me(feeling) {
+      if (sb) {
+        if (!ls.get("onigokko_device")) return { known: false };
+        return rpc("me_visit", { p_device: deviceKey(), p_feeling: feeling || null });
+      }
+      const v = local.get(); if (!v.no) return { known: false };
+      v.days = v.days || {}; const d = v.days[today()];
+      if (d && feeling) { d.feeling = feeling; local.put(v); }
+      return { known: true, no: v.no, visits: Object.keys(v.days).length, nickname: v.profile?.nickname || null,
+               has_profile: !!v.profile, adult: true, today: !!d, minutes: null };
+    },
     // 帰る時：滞在時間（分）と通算の回数を返す。来た時のQRを読んでいない端末は known:false
     async leave(feeling) {
       if (sb) {

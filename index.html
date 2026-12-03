@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#faf8f4">
 <title>鬼ごっこサークル｜立命館OIC 岩倉公園</title>
-<link rel="stylesheet" href="fonts/fonts.css?v=14">
+<link rel="stylesheet" href="fonts/fonts.css?v=15">
 <style>
 :root{--red:#e82c34;--blue:#1c48c4;--purple:#9a26d9;--paper:#faf8f4;--ink:#19161e;--muted:#6d6878;
   --font:"Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif}
@@ -52,6 +52,9 @@ h1{margin:clamp(6px,3vh,30px) 0 0;font-size:clamp(2.6rem,14vw,4.2rem);font-weigh
 .done-foot{position:absolute;left:max(20px,env(safe-area-inset-left));right:max(20px,env(safe-area-inset-right));bottom:max(20px,env(safe-area-inset-bottom));
   margin:0;background:rgba(255,255,255,.94);border:1.5px solid var(--ink);padding:12px 14px;font-size:.9rem;font-weight:700;line-height:1.6}
 .done-foot b{color:var(--blue)}
+.done-foot p{margin:0 0 10px}
+.photo-btn{display:block;text-align:center;text-decoration:none;font-weight:900;font-size:1.02rem;padding:14px 10px;background:var(--blue);color:#fff}
+.photo-btn:active{transform:translateY(1px)}
 @media (prefers-reduced-motion:reduce){.done-body{transition:none}}
 .toast{position:fixed;left:50%;bottom:max(20px,env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:#fff;
   padding:10px 16px;font-size:.88rem;font-weight:700;z-index:30;max-width:90vw;text-align:center}
@@ -85,7 +88,7 @@ h1{margin:clamp(6px,3vh,30px) 0 0;font-size:clamp(2.6rem,14vw,4.2rem);font-weigh
         <li>モルックサークルの皆さんの邪魔をしないように</li>
         <li>遊具・歩道のまわりなど、他の人の邪魔になる場所では遊ばないでね</li>
       </ul>
-      ボタンを押すと、来た時刻と参加番号を記録します（名前や連絡先は記録しません）。帰りに青いQRを読むと、遊んだ時間がわかり、手の画像がもらえます。記録はいつでも消せます（<a href="privacy.html">集めているデータ</a>）。このサークルは大学非公認の学生有志サークルです。
+      ボタンを押すと、来た時刻と参加番号を記録します（名前や連絡先は記録しません）。帰る時は何もしなくてOK。参加後の画面から、手の画像がもらえます。記録はいつでも消せます（<a href="privacy.html">集めているデータ</a>）。このサークルは大学非公認の学生有志サークルです。
     </div>
     <button class="btn" id="join" type="button" hidden>参加する<small>18歳以上です・上の注意書きに同意します</small></button>
     <p class="closed" id="closed" hidden data-i18n="closed">今は開催していません。開催中にもう一度読み込んでね。<br>開催したら <a href="https://www.instagram.com/onigo12345/" target="_blank" rel="noopener">@onigo12345</a> のストーリーでお知らせします。</p>
@@ -104,14 +107,17 @@ h1{margin:clamp(6px,3vh,30px) 0 0;font-size:clamp(2.6rem,14vw,4.2rem);font-weigh
     <p class="done-no">さいしょに</p>
     <h1 data-i18n="doneB">近くの人と<br>一緒に鬼や<br>ルールを<br>決めてね！</h1>
   </div>
-  <p class="done-foot" data-i18n="doneFoot">帰る時に<b>青いQR</b>を読むと、遊んだ時間と、今日タッチした手の画像がもらえるよ</p>
+  <div class="done-foot">
+    <p data-i18n="doneFoot">QRは来た時の1回だけ。帰る時は何もしなくてOK！<br>今日タッチした手の撮影とアンケートは、下のボタンからいつでもできるよ</p>
+    <a class="photo-btn" id="toPhoto" href="bye.html?m=1">手を撮る・アンケートに答える</a>
+  </div>
 </section>
 <div class="toast" id="toast" hidden></div>
 
-<script src="i18n.js?v=20261112a"></script>
+<script src="i18n.js?v=20261203a"></script>
 <script src="vendor/supabase.js"></script>
 <script src="config.js?v=20261107c"></script>
-<script src="visit.js?v=20261112a"></script>
+<script src="visit.js?v=20261203a"></script>
 <script>
 const $ = (id) => document.getElementById(id);
 function show(id) { for (const s of document.querySelectorAll(".screen")) s.hidden = s.id !== id; }
@@ -185,7 +191,9 @@ function toOni() {
     requestAnimationFrame(() => requestAnimationFrame(() => $("doneB").classList.remove("fade")));
   }, FADE_MS);
 }
-$("s-done").addEventListener("click", toOni);
+$("s-done").addEventListener("click", (e) => { if (!e.target.closest("#toPhoto")) toOni(); });
+// 参加後のページへ：設置者の合言葉（?k=）を引き継ぐ
+{ const k = new URLSearchParams(location.search).get("k"); if (k) $("toPhoto").href = "bye.html?m=1&k=" + encodeURIComponent(k); }
 </script>
 </body>
 </html>
