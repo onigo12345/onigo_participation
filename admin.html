@@ -733,7 +733,7 @@ async function showHostQR(k){
     g.fillStyle="#fff"; g.font='900 46px "Noto Sans JP",sans-serif'; g.textAlign="center"; g.fillText(label,x+260,y+480); g.textAlign="left";
   });
   const f=document.createElement("figure"), b2=btn("画像で保存","blue",()=>c.toBlob(bl=>saveBlob(bl,`host_${k.name}.png`)));
-  const b3=btn("A4で印刷用に保存（A5×2枚）","ghost",()=>hostA4(k).toBlob(bl=>saveBlob(bl,`host_${k.name}_A4.png`)));
+  const b3=btn("開催者用の印刷用の紙（A4横PDF・開始と終了）","ghost",()=>savePdf(hostA4(k),`host_print_A4_${k.name}.pdf`));
   c.style.width="600px"; c.style.maxWidth="100%"; f.append(c,b2,b3); box.append(f); box.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
@@ -762,6 +762,35 @@ function hostA4(k){
   g.textAlign="left"; g.textBaseline="alphabetic";
   return c;
 }
+// ---------- 印刷用の紙（A4横・PDF）：実際のサイズで印刷すれば、真ん中で切ってA5縦が2枚になる ----------
+// 画像1枚をA4横いっぱいに貼ったPDFを作る（外のライブラリは使わない）
+async function canvasToA4Pdf(canvas){
+  const jpg=new Uint8Array(await (await new Promise(ok=>canvas.toBlob(ok,"image/jpeg",0.95))).arrayBuffer());
+  const W=841.89, H=595.28, enc=new TextEncoder(), parts=[], offs=[]; let len=0;
+  const put=x=>{ const b=typeof x==="string"?enc.encode(x):x; parts.push(b); len+=b.length; };
+  const obj=(n,body)=>{ offs[n]=len; put(`${n} 0 obj\n`); body(); put("\nendobj\n"); };
+  const content=`q ${W} 0 0 ${H} 0 0 cm /Im0 Do Q`;
+  put("%PDF-1.4\n%\xE2\xE3\xCF\xD3\n");
+  obj(1,()=>put("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2,()=>put("<< /Type /Pages /Kids [3 0 R] /Count 1 >>"));
+  obj(3,()=>put(`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${W} ${H}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`));
+  obj(4,()=>{ put(`<< /Type /XObject /Subtype /Image /Width ${canvas.width} /Height ${canvas.height} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`); put(jpg); put("\nendstream"); });
+  obj(5,()=>put(`<< /Length ${content.length} >>\nstream\n${content}\nendstream`));
+  const xref=len;
+  put(`xref\n0 6\n0000000000 65535 f \n`+[1,2,3,4,5].map(n=>String(offs[n]).padStart(10,"0")+" 00000 n \n").join(""));
+  put(`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xref}\n%%EOF`);
+  return new Blob(parts,{type:"application/pdf"});
+}
+// 参加のQRポスター（A5縦）を、A4横（300dpi）に2枚並べる
+function posterA4(poster){
+  const MM=2480/210, W=Math.round(297*MM), H=2480, c=document.createElement("canvas"); c.width=W; c.height=H;
+  const g=c.getContext("2d"); g.fillStyle="#fff"; g.fillRect(0,0,W,H);
+  const ph=198*MM, pw=ph*poster.width/poster.height;
+  for(const i of [0,1]) g.drawImage(poster, Math.round(i*W/2+(W/2-pw)/2), Math.round((H-ph)/2), Math.round(pw), Math.round(ph));
+  g.strokeStyle="#aaa"; g.lineWidth=2; g.setLineDash([24,18]); g.beginPath(); g.moveTo(W/2,0); g.lineTo(W/2,H); g.stroke();
+  return c;
+}
+async function savePdf(canvas,name){ try{ saveBlob(await canvasToA4Pdf(canvas),name); }catch(e){ say("PDFを作れませんでした（"+(e.message||e)+"）",true); } }
 function qrCard(url,kind){
   const q=qrcode(0,"H"); q.addData(url); q.make();
   return qrPoster(q,kind==="arrive",(w,s)=>`${w} ${s}px "Noto Sans JP",sans-serif`,{red:"#e82c34",blue:"#1c48c4",ink:"#19161e",paper:"#faf8f4"});
@@ -774,7 +803,10 @@ async function showQR(token,name){
     const cap=document.createElement("figcaption"); cap.innerHTML=`<b>${esc(name)}</b>さんの${label}<br><small>${url}</small>`;
     const b=document.createElement("button"); b.className="btn blue"; b.type="button"; b.textContent="画像で保存";
     b.onclick=()=>c.toBlob(bl=>saveBlob(bl,`qr_${kind}_${name}.png`));
-    f.append(c,cap,b); box.append(f);
+    const b2=document.createElement("button"); b2.className="btn"; b2.type="button"; b2.textContent="印刷用の紙（A4横PDF・A5縦×2枚）";
+    b2.onclick=()=>savePdf(posterA4(c),`qr_print_A4_${name}.pdf`);
+    const hint=document.createElement("p"); hint.className="hint"; hint.textContent="A4・横・実際のサイズ（100%）で印刷し、真ん中の点線で切るとA5縦が2枚になります。";
+    f.append(c,cap,b,b2,hint); box.append(f);
   }
   box.scrollIntoView({behavior:"smooth",block:"start"});
 }
